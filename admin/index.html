@@ -30,63 +30,104 @@
     </div>
     <p id="status" class="status" role="status"></p>
 
-    <section class="card">
-      <h2>Pengaturan</h2>
-      <div class="row">
-        <label class="field">Judul
-          <input id="titleIn" type="text" maxlength="80">
-        </label>
-      </div>
-      <div class="row">
-        <label><input id="removeWinner" type="checkbox"> Nonaktifkan item setelah menang</label>
-        <button id="enableAll" type="button">Aktifkan semua item</button>
-      </div>
-    </section>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabDash" aria-selected="true" aria-controls="dash">Dashboard</button>
+      <button type="button" role="tab" id="tabWheel" aria-selected="false" aria-controls="wheelPane">Isi Roda</button>
+    </div>
 
-    <section class="card">
-      <h2>Item <span id="count" class="muted"></span></h2>
-      <p class="muted">Item berlabel sama dihitung satu hadiah. Makin sedikit section-nya, makin meriah hiasan di roda dan di layar pemenang.</p>
-      <ul id="items" class="items"></ul>
-      <form id="addForm" class="row">
-        <label class="field">Tambah satu item
-          <input id="newLabel" type="text" maxlength="100">
-        </label>
-        <button type="submit">Tambah</button>
-      </form>
-      <div class="row">
-        <label class="field">Tambah banyak (satu item per baris)
-          <textarea id="bulk"></textarea>
-        </label>
-      </div>
-      <div class="row">
-        <button id="bulkAdd" type="button">Tambah semua</button>
-        <button id="clearItems" type="button" class="danger">Hapus semua item</button>
-      </div>
-      <p id="warn" class="muted"></p>
-    </section>
+    <div id="dash" role="tabpanel" aria-labelledby="tabDash">
+      <section class="card">
+        <h2>Ringkasan <span id="sumNote" class="muted"></span></h2>
+        <p class="total"><strong id="total">0</strong> putaran</p>
+        <ul id="byPrize" class="chips"></ul>
+      </section>
 
-    <section class="card">
-      <h2>Riwayat hasil <span id="hcount" class="muted"></span></h2>
-      <ol id="history" class="history"></ol>
-      <button id="clearHistory" type="button" class="danger">Hapus riwayat</button>
-    </section>
+      <section class="card">
+        <h2>Data putaran</h2>
+        <div class="row filters">
+          <label class="field">Cari nama atau IP
+            <input id="q" type="text" autocomplete="off">
+          </label>
+          <label class="field">Hadiah
+            <select id="prizeFilter"><option value="">Semua hadiah</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="refresh" type="button">Segarkan</button>
+          <label class="inline"><input id="auto" type="checkbox" checked> Otomatis (30 dtk)</label>
+          <button id="csv" type="button">Ekspor CSV</button>
+          <button id="delAll" type="button" class="danger">Hapus semua</button>
+        </div>
+        <p id="listInfo" class="muted" role="status"></p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Waktu (WIB)</th><th>Nama</th><th>Hadiah</th><th>IP</th><th>Lokasi</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="row"><button id="more" type="button" hidden>Muat lebih banyak</button></div>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Cadangan</h2>
-      <div class="row"><button id="export" type="button">Unduh JSON</button></div>
-      <div class="row">
-        <label class="field">Pilih berkas JSON
-          <input id="file" type="file" accept="application/json,.json">
-        </label>
+    <div id="wheelPane" role="tabpanel" aria-labelledby="tabWheel" hidden>
+      <div id="dirty" class="card dirty" hidden>
+        <span>Ada perubahan yang belum disimpan.</span>
+        <span class="row"><button id="save" type="button">Simpan</button><button id="discard" type="button">Buang</button></span>
       </div>
-      <div class="row">
-        <label class="field">atau tempel JSON
-          <textarea id="importText"></textarea>
-        </label>
-      </div>
-      <div class="row"><button id="import" type="button">Impor (menimpa data)</button></div>
-      <p id="importErr" class="error" role="alert"></p>
-    </section>
+
+      <section class="card">
+        <h2>Pengaturan</h2>
+        <div class="row">
+          <label class="field">Judul
+            <input id="titleIn" type="text" maxlength="80">
+          </label>
+        </div>
+        <div class="row">
+          <label><input id="removeWinner" type="checkbox"> Nonaktifkan item setelah menang</label>
+          <button id="enableAll" type="button">Aktifkan semua item</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Item <span id="count" class="muted"></span></h2>
+        <p class="muted">Item berlabel sama dihitung satu hadiah. Makin sedikit section-nya, makin meriah hiasan di roda dan di layar pemenang.</p>
+        <ul id="items" class="items"></ul>
+        <form id="addForm" class="row">
+          <label class="field">Tambah satu item
+            <input id="newLabel" type="text" maxlength="100">
+          </label>
+          <button type="submit">Tambah</button>
+        </form>
+        <div class="row">
+          <label class="field">Tambah banyak (satu item per baris)
+            <textarea id="bulk"></textarea>
+          </label>
+        </div>
+        <div class="row">
+          <button id="bulkAdd" type="button">Tambah semua</button>
+          <button id="clearItems" type="button" class="danger">Hapus semua item</button>
+        </div>
+        <p id="warn" class="muted"></p>
+      </section>
+
+      <section class="card">
+        <h2>Cadangan</h2>
+        <div class="row"><button id="export" type="button">Unduh JSON</button></div>
+        <div class="row">
+          <label class="field">Pilih berkas JSON
+            <input id="file" type="file" accept="application/json,.json">
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">atau tempel JSON
+            <textarea id="importText"></textarea>
+          </label>
+        </div>
+        <div class="row"><button id="import" type="button">Impor ke draf</button></div>
+        <p class="muted">Impor mengganti draf di layar. Baru berlaku untuk semua perangkat setelah Simpan.</p>
+        <p id="importErr" class="error" role="alert"></p>
+      </section>
+    </div>
   </main>
 
   <dialog id="confirm">
@@ -100,6 +141,7 @@
   </dialog>
 
   <script src="../store.js"></script>
+  <script src="../api.js"></script>
   <script src="../admin.js"></script>
 </body>
 </html>

@@ -22,6 +22,7 @@
       </svg>
     </div>
     <p id="empty" class="empty" hidden>Belum ada item aktif. Tambahkan atau aktifkan item di panel admin.</p>
+    <p id="notice" class="notice" role="status"></p>
     <button id="spin" type="button" class="big">Putar</button>
   </main>
   <a class="admin-link" href="admin/">Admin</a>
@@ -30,9 +31,23 @@
     <div id="confetti" class="confetti" aria-hidden="true"></div>
     <p id="kicker" class="kicker">Pemenang</p>
     <h2 id="winner"></h2>
+    <p id="who" class="who"></p>
     <button id="close" type="button" class="big" autofocus>Tutup</button>
   </dialog>
-  <script src="store.js"></script>
+  <dialog id="nameDlg" aria-labelledby="nameTitle">
+    <form id="nameForm" novalidate>
+      <h2 id="nameTitle">Siapa namamu?</h2>
+      <label class="field" for="nameIn">Nama</label>
+      <input id="nameIn" type="text" maxlength="80" autocomplete="off" autocapitalize="words" enterkeyhint="go" required>
+      <p id="nameErr" class="error" role="alert"></p>
+      <p class="fine">Nama, waktu, lokasi, dan IP perangkatmu dicatat untuk pendataan petugas dan hanya bisa dilihat admin. Bila izin lokasi ditolak, kota diperkirakan dari IP lewat layanan ipwho.is.</p>
+      <div class="row">
+        <button type="button" id="nameCancel">Batal</button>
+        <button type="submit" class="big" id="nameGo">Putar</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="api.js"></script>
   <script src="wheel.js"></script>
 </body>
 </html>

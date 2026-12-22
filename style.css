@@ -66,7 +66,7 @@ dialog h2 { font-family: var(--serif); font-size: clamp(2rem, 7vw, 4.5rem); marg
 .kicker { margin: 0; letter-spacing: .3em; font-size: .9rem; }
 
 /* admin */
-.admin-page main { max-width: 52rem; margin: 0 auto; padding: 1.2rem 1rem 4rem; }
+.admin-page main { max-width: 70rem; margin: 0 auto; padding: 1.2rem 1rem 4rem; }
 .admin-page h1 { text-align: left; font-size: 2rem; }
 .admin-page h2 { font-family: var(--serif); color: var(--gold); margin: 0 0 .8rem; font-size: 1.3rem; }
 .card { background: rgba(10,42,34,.82); border: 1px solid rgba(242,193,78,.35); border-radius: 14px; padding: 1rem 1.1rem; margin: 1rem 0; }
@@ -98,6 +98,7 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
   .pointer { --s: 1rem; }
   dialog { padding: 1.4rem 1.2rem; }
   .items li { flex-wrap: wrap; }
+  .items li input[type=text] { flex: 1 1 100%; order: -1; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 
@@ -124,3 +125,44 @@ dialog[data-tier="3"] h2, dialog[data-tier="4"] h2 {
 }
 dialog[data-tier="4"] .kicker { color: #fff2a8; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { dialog[data-tier="4"] { animation: none; } }
+
+/* stage 3: name dialog, notices */
+.notice { margin: 0; min-height: 1.3em; text-align: center; color: var(--gold); font-size: .95rem; }
+.who { margin: -.3em 0 1em; font-size: 1.15rem; overflow-wrap: anywhere; }
+#nameDlg { text-align: left; width: min(92vw, 26rem); }
+#nameDlg h2 { font-size: 1.8rem; margin: 0 0 .6rem; text-align: center; }
+#nameDlg input { font-size: 1.1rem; }
+#nameDlg .fine { font-size: .8rem; color: rgba(255,246,224,.7); margin: .6rem 0 1rem; line-height: 1.4; }
+#nameDlg .row { justify-content: space-between; flex-wrap: nowrap; }
+#nameDlg button.big { font-size: 1.1rem; padding: .5em 1.6em; letter-spacing: .08em; }
+#nameDlg .error { min-height: 1.2em; margin: .3rem 0 0; font-size: .9rem; }
+
+/* stage 3: admin dashboard */
+select { font: inherit; color: var(--cream); background: #0a1f19; border: 1px solid rgba(255,246,224,.35); border-radius: 8px; padding: .5rem .65rem; width: 100%; }
+.tabs { display: flex; gap: .4rem; margin: .4rem 0 0; }
+.tabs button { flex: 1; font-weight: 700; }
+.tabs button[aria-selected="true"] { background: var(--gold); color: #1a1a1a; border-color: var(--gold); }
+.total { margin: 0 0 .6rem; font-size: 1.05rem; }
+.total strong { font-size: 1.8rem; color: var(--gold); }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips li { display: flex; gap: .5rem; align-items: baseline; background: rgba(242,193,78,.12); border: 1px solid rgba(242,193,78,.4); border-radius: 999px; padding: .2rem .8rem; overflow-wrap: anywhere; }
+.chips b { color: var(--gold); }
+label.inline { display: inline-flex; gap: .4rem; align-items: center; font-size: .9rem; }
+.filters { margin-bottom: .6rem; }
+.table-wrap { overflow-x: auto; margin: .6rem 0; }
+table.data { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.data th, table.data td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid rgba(255,246,224,.15); vertical-align: top; overflow-wrap: anywhere; }
+table.data th { color: var(--gold); white-space: nowrap; }
+table.data td:first-child, table.data td.act button { white-space: nowrap; }
+table.data td:nth-child(3) { min-width: 7rem; }
+table.data a { color: var(--gold); }
+.tag { margin-left: .4rem; font-size: .7rem; border: 1px solid rgba(255,246,224,.4); border-radius: 999px; padding: 0 .4rem; white-space: nowrap; }
+.dirty { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; position: sticky; top: .4rem; z-index: 5; border-color: var(--gold); }
+@media (max-width: 600px) {
+  table.data thead { display: none; }
+  table.data, table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+  table.data tr { border: 1px solid rgba(255,246,224,.2); border-radius: 10px; margin-bottom: .6rem; padding: .3rem .5rem; }
+  table.data td { border: 0; padding: .15rem 0; white-space: normal !important; }
+  table.data td[data-label]::before { content: attr(data-label) ": "; color: rgba(255,246,224,.6); font-size: .8rem; }
+  table.data td.act { text-align: right; }
+}

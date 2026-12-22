@@ -201,10 +201,9 @@
 
   function initPage() {
     var $ = function (id) { return document.getElementById(id); };
-    var canvas = $('wheel'), btn = $('spin'), dlg = $('result');
-    var data = Store.load();
-    var active = [], tiers = [];
-    var rotation = 0, spinning = false, lastWinnerId = null, anim = null, hasSpun = false;
+    var canvas = $('wheel'), btn = $('spin'), dlg = $('result'), nameDlg = $('nameDlg');
+    var data = null, active = [], tiers = [];
+    var rotation = 0, spinning = false, waiting = false, anim = null, hasSpun = false, current = null;
     var reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var logo = new Image();
     logo.onload = function () { if (!anim) render(performance.now()); };
@@ -213,32 +212,51 @@
     function render(ts) {
       draw(canvas, active, rotation, { tiers: tiers, t: ts / 1000, logo: logo, still: reduce });
     }
+    function notice(msg) { $('notice').textContent = msg || ''; }
 
-    function refresh() {
-      data = Store.load();
-      active = data.items.filter(function (i) { return i.enabled; });
+    function applyWheel(w) {
+      data = w;
+      active = w.items.filter(function (i) { return i.enabled; });
       tiers = tiersFor(active);
-      $('title').textContent = data.title;
-      document.title = data.title;
+      $('title').textContent = w.title;
+      document.title = w.title;
       var none = active.length === 0;
-      btn.disabled = none;
+      btn.disabled = none || spinning;
       $('empty').hidden = !none;
       rotation = mod(rotation, TAU);
       render(performance.now());
     }
 
+    // Isi roda dari server: saat dibuka, saat tab aktif lagi, dan tiap 30 dtk. Tidak saat putaran / hasil.
+    var loading = false;
+    function loadWheel() {
+      if (spinning || loading || dlg.open) return;
+      loading = true;
+      Api.getWheel().then(function (w) {
+        loading = false;
+        if (spinning || dlg.open) return;
+        notice('');
+        if (!data || w.version !== data.version) applyWheel(w);
+      }, function () {
+        loading = false;
+        if (!data) { btn.disabled = true; notice('Gagal memuat isi roda. Mencoba lagi…'); }
+      });
+    }
+
     // single render loop: spin animation + twinkle (idle throttled to ~30 fps)
     var last = 0, prevTs = 0;
     var IDLE_SPEED = 0.1; // rad/s, very slow, only before the first spin
+    var WAIT_SPEED = 9;   // rad/s, while the server picks the winner
     function frame(ts) {
       root.requestAnimationFrame(frame);
       var dt = prevTs ? Math.min(0.1, (ts - prevTs) / 1000) : 0; prevTs = ts;
       if (!anim && !spinning && !hasSpun && !reduce) rotation += IDLE_SPEED * dt;
+      if (waiting && !reduce) { rotation += WAIT_SPEED * dt; render(ts); last = ts; return; }
       if (anim) {
         var p = Math.min(1, (ts - anim.t0) / anim.dur);
         rotation = anim.from + (anim.to - anim.from) * (1 - Math.pow(1 - p, 4));
         render(ts); last = ts;
-        if (p >= 1) { rotation = anim.to; var w = anim.winner, wi = anim.winnerIdx; anim = null; finish(w, wi); }
+        if (p >= 1) { rotation = anim.to; var a = anim; anim = null; finish(a.res, a.name, a.idx); }
       } else if (!reduce && ts - last > 33) {
         last = ts;
         render(ts);
@@ -246,18 +264,49 @@
     }
     root.requestAnimationFrame(frame);
 
-    function spin() {
-      if (spinning || active.length === 0) return;
-      spinning = true; btn.disabled = true;
-      if (!hasSpun) { hasSpun = true; document.body.classList.add('spun'); }
-      var n = active.length;
-      var winnerIdx = randomInt(n);
-      var spins = reduce ? 0 : 5 + randomInt(3);
-      var off = 0.1 + 0.8 * (randomInt(1000) / 1000);
-      anim = {
-        from: rotation, to: landingRotation(rotation, winnerIdx, n, spins, off),
-        dur: reduce ? 500 : 5500, t0: performance.now(), winner: active[winnerIdx], winnerIdx: winnerIdx
-      };
+    function openName(msg) {
+      if (spinning || !data || active.length === 0) return;
+      $('nameErr').textContent = msg || '';
+      if (nameDlg.showModal) nameDlg.showModal(); else nameDlg.setAttribute('open', '');
+      $('nameIn').focus();
+    }
+
+    // Kegagalan sebelum atau saat memilih pemenang: roda tidak berputar, nama tetap di kolom.
+    function fail(code) {
+      spinning = false; waiting = false; notice('');
+      var msg = {
+        name: 'Nama wajib diisi.',
+        rate: 'Terlalu banyak putaran dalam waktu singkat. Tunggu sebentar lalu coba lagi.',
+        empty: 'Belum ada item aktif di roda.',
+        locked: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
+      }[code] || 'Gagal terhubung ke server. Roda tidak diputar. Periksa koneksi lalu coba lagi.';
+      refreshButton();
+      if (code === 'empty') loadWheel();
+      openName(msg);
+    }
+    function refreshButton() { btn.disabled = spinning || !data || active.length === 0; }
+
+    function begin(name) {
+      spinning = true; waiting = true; btn.disabled = true;
+      notice('Menyiapkan putaran…');
+      Api.getLocation().then(function (loc) { return Api.spin(name, loc); }).then(function (res) {
+        if (!res || res.ok !== true) { fail(res && res.error); return; }
+        waiting = false; notice('');
+        if (!res.wheel || !Array.isArray(res.wheel.items)) { if (!hasSpun) { hasSpun = true; document.body.classList.add('spun'); } finish(res, name, -1); return; }
+        applyWheel(res.wheel);          // isi roda saat pemenang dipilih
+        spinning = true; btn.disabled = true;
+        var idx = -1;
+        active.forEach(function (it, i) { if (it.id === res.winnerId) idx = i; });
+        if (!hasSpun) { hasSpun = true; document.body.classList.add('spun'); }
+        if (idx < 0) { finish(res, name, -1); return; }
+        var n = active.length;
+        var spins = reduce ? 0 : 5 + randomInt(3);
+        var off = 0.1 + 0.8 * (randomInt(1000) / 1000);
+        anim = {
+          from: rotation, to: landingRotation(rotation, idx, n, spins, off),
+          dur: reduce ? 500 : 5500, t0: performance.now(), res: res, name: name, idx: idx
+        };
+      }, function () { fail('network'); });
     }
 
     function confetti(tier) {
@@ -278,52 +327,55 @@
       }
     }
 
-    function finish(winner, winnerIdx) {
-      var fresh = Store.load();
-      fresh.history.unshift({ label: winner.label, at: Date.now() });
-      fresh.history = fresh.history.slice(0, 500);
-      Store.save(fresh);
-      lastWinnerId = winner.id;
-      var tier = tiers[winnerIdx] || 0;
+    function finish(res, name, idx) {
+      var tier = (idx >= 0 && tiers[idx]) || 0;
       dlg.dataset.tier = String(tier);
       $('kicker').textContent = tier >= 2 ? TIER_NAMES[tier] + ' ✦' : 'Pemenang';
-      $('winner').textContent = winner.label;
-      $('live').textContent = 'Pemenang: ' + winner.label + (tier >= 2 ? ' (' + TIER_NAMES[tier] + ')' : '');
+      $('winner').textContent = res.prize;
+      $('who').textContent = name;
+      $('live').textContent = name + ' memenangkan ' + res.prize + (tier >= 2 ? ' (' + TIER_NAMES[tier] + ')' : '');
       confetti(tier);
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     }
 
     dlg.addEventListener('close', function () {
       $('confetti').textContent = '';
-      var fresh = Store.load();
-      if (fresh.removeWinner && lastWinnerId) {
-        fresh.items.forEach(function (i) { if (i.id === lastWinnerId) i.enabled = false; });
-        Store.save(fresh);
-      }
-      lastWinnerId = null;
+      $('nameIn').value = ''; // peserta berikutnya mulai dari kolom kosong
       spinning = false;
-      refresh();
+      refreshButton();
+      loadWheel();
       if (!btn.disabled) btn.focus({ preventScroll: true });
     });
     $('close').addEventListener('click', function () { dlg.close(); });
 
-    btn.addEventListener('click', spin);
+    $('nameForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('nameIn').value.replace(/\s+/g, ' ').trim();
+      if (!name) { $('nameErr').textContent = 'Nama wajib diisi.'; $('nameIn').focus(); return; }
+      if (spinning) return;
+      nameDlg.close();
+      begin(name);
+    });
+    $('nameCancel').addEventListener('click', function () { nameDlg.close(); });
+
+    function trySpin() { if (!spinning) openName(); }
+    btn.addEventListener('click', trySpin);
     document.addEventListener('keydown', function (e) {
-      if (dlg.open || e.altKey || e.metaKey) return;
-      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); spin(); }
-      else if (!e.ctrlKey && (e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); spin(); }
+      if (document.querySelector('dialog[open]') || e.altKey || e.metaKey) return;
+      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); trySpin(); }
+      else if (!e.ctrlKey && (e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); trySpin(); }
     });
-    $('stage').addEventListener('click', spin); // tap the wheel on a phone
-    root.addEventListener('storage', function (e) {
-      if (e.key !== null && e.key !== Store.KEY) return;
-      if (!spinning) refresh();
-    });
+    $('stage').addEventListener('click', trySpin); // tap the wheel on a phone
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadWheel(); });
+    setInterval(loadWheel, 30000);
     root.addEventListener('resize', function () { render(performance.now()); });
 
     root.__spinDebug = function () {
-      return { rotation: rotation, labels: active.map(function (i) { return i.label; }), index: segmentAt(rotation, active.length), spinning: spinning, tiers: tiers };
+      return { rotation: rotation, labels: active.map(function (i) { return i.label; }), index: segmentAt(rotation, active.length), spinning: spinning, tiers: tiers, version: data && data.version };
     };
-    refresh();
+    btn.disabled = true;
+    loadWheel();
+    var retry = setInterval(function () { if (data) clearInterval(retry); else loadWheel(); }, 4000);
   }
 
   return {
