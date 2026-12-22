@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin Spin</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="admin-page">
+  <section id="gate" class="card login">
+    <h2>Masuk admin</h2>
+    <form id="login">
+      <label class="field">Password
+        <input id="pw" type="password" autocomplete="off" required>
+      </label>
+      <div class="row"><button type="submit">Masuk</button></div>
+      <p id="loginErr" class="error" role="alert"></p>
+    </form>
+    <p><a class="back" href="../">&larr; Ke halaman spin</a></p>
+  </section>
+
+  <main id="panel" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h1>Admin Spin</h1>
+      <div class="row">
+        <a class="back" href="../">Halaman spin</a>
+        <button id="logout" type="button">Keluar</button>
+      </div>
+    </div>
+    <p id="status" class="status" role="status"></p>
+
+    <section class="card">
+      <h2>Pengaturan</h2>
+      <div class="row">
+        <label class="field">Judul
+          <input id="titleIn" type="text" maxlength="80">
+        </label>
+      </div>
+      <div class="row">
+        <label><input id="removeWinner" type="checkbox"> Nonaktifkan item setelah menang</label>
+        <button id="enableAll" type="button">Aktifkan semua item</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Item <span id="count" class="muted"></span></h2>
+      <ul id="items" class="items"></ul>
+      <form id="addForm" class="row">
+        <label class="field">Tambah satu item
+          <input id="newLabel" type="text" maxlength="100">
+        </label>
+        <button type="submit">Tambah</button>
+      </form>
+      <div class="row">
+        <label class="field">Tambah banyak (satu item per baris)
+          <textarea id="bulk"></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <button id="bulkAdd" type="button">Tambah semua</button>
+        <button id="clearItems" type="button" class="danger">Hapus semua item</button>
+      </div>
+      <p id="warn" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>Riwayat hasil <span id="hcount" class="muted"></span></h2>
+      <ol id="history" class="history"></ol>
+      <button id="clearHistory" type="button" class="danger">Hapus riwayat</button>
+    </section>
+
+    <section class="card">
+      <h2>Cadangan</h2>
+      <div class="row"><button id="export" type="button">Unduh JSON</button></div>
+      <div class="row">
+        <label class="field">Pilih berkas JSON
+          <input id="file" type="file" accept="application/json,.json">
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">atau tempel JSON
+          <textarea id="importText"></textarea>
+        </label>
+      </div>
+      <div class="row"><button id="import" type="button">Impor (menimpa data)</button></div>
+      <p id="importErr" class="error" role="alert"></p>
+    </section>
+  </main>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <p id="confirmText"></p>
+      <div class="row" style="justify-content:center">
+        <button value="no">Batal</button>
+        <button value="yes" class="danger" id="confirmYes">Lanjut</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../store.js"></script>
+  <script src="../admin.js"></script>
+</body>
+</html>
