@@ -49,4 +49,14 @@ ok(JSON.stringify(cnt) === JSON.stringify({ Refreshment: 8, Goodiebag: 6, Payung
 const sl = S.sample().items.map(i => i.label);
 ok(sl.length === 24 && sl.every((l, i) => l !== sl[(i + 1) % 24]), 'no equal neighbours');
 
+// Rarity tiers: fewer sections of a prize = higher tier.
+const L = (label, n) => Array.from({ length: n }, () => ({ label }));
+const T = W.tiersFor([...L('Tumblr', 2), ...L('Kipas', 3), ...L('Payung', 5), ...L('Goodiebag', 6), ...L('Refreshment', 8)]);
+const tierOfLabel = {}; [...L('Tumblr', 2), ...L('Kipas', 3), ...L('Payung', 5), ...L('Goodiebag', 6), ...L('Refreshment', 8)].forEach((x, i) => { tierOfLabel[x.label] = T[i]; });
+ok(JSON.stringify(tierOfLabel) === JSON.stringify({ Tumblr: 4, Kipas: 3, Payung: 2, Goodiebag: 1, Refreshment: 0 }), 'tiers by rarity');
+ok(W.tiersFor([{ label: 'a' }, { label: 'b' }]).every(x => x === 0), 'all equal = no decoration');
+ok(W.tiersFor([]).length === 0, 'empty ok');
+const many = []; for (let c = 1; c <= 9; c++) many.push(...L('p' + c, c));
+const mt = W.tiersFor(many); ok(Math.max(...mt) === 4 && Math.min(...mt) === 0, 'compresses to 0..4');
+
 console.log(`OK: ${checks} checks passed`);
