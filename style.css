@@ -63,7 +63,7 @@ h1 {
 dialog { border: 3px solid var(--gold); border-radius: 22px; background: var(--pine-2); color: var(--cream); text-align: center; padding: 2rem 2.4rem; max-width: min(90vw, 44rem); }
 dialog::backdrop { background: rgba(0,0,0,.65); }
 dialog h2 { font-family: var(--serif); font-size: clamp(2rem, 7vw, 4.5rem); margin: .2em 0 .6em; color: var(--gold); overflow-wrap: anywhere; line-height: 1.1; }
-.kicker { margin: 0; letter-spacing: .3em; text-transform: uppercase; font-size: .9rem; }
+.kicker { margin: 0; letter-spacing: .3em; font-size: .9rem; }
 
 /* admin */
 .admin-page main { max-width: 52rem; margin: 0 auto; padding: 1.2rem 1rem 4rem; }
@@ -101,22 +101,15 @@ input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--gold
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 
-/* floating chips */
-.floaters { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.chip {
-  position: absolute; translate: -50% -50%; white-space: nowrap; font-weight: 800; color: #5a3b00;
-  background: linear-gradient(#fff1a8, #f2c14e); padding: .3em .85em; border-radius: 999px;
-  border: 2px solid #fff6e0; box-shadow: 0 4px 14px rgba(0,0,0,.4), 0 0 18px rgba(255,214,102,.55);
-  opacity: 0; animation: chip 4s ease-in-out infinite;
+/* curved prompt over the wheel */
+.stage-text { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+.stage-text text {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-weight: 900; font-size: 4.4px; letter-spacing: .25px;
+  fill: #fff; dominant-baseline: central;
+  paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: .7px; stroke-linejoin: round;
+  filter: drop-shadow(0 .5px 1px rgba(0,0,0,.75));
 }
-@keyframes chip {
-  0% { opacity: 0; transform: translateY(14px) rotate(var(--rot, 0deg)) scale(.85); }
-  20%, 75% { opacity: 1; transform: translateY(0) rotate(var(--rot, 0deg)) scale(1); }
-  100% { opacity: 0; transform: translateY(-16px) rotate(var(--rot, 0deg)) scale(.95); }
-}
-.floaters { transition: opacity .35s; }
-.spun .floaters { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
-@media (prefers-reduced-motion: reduce) { .chip { animation: none; opacity: .95; } }
+.spun .stage-text { display: none; }
 
 /* result dialog by rarity */
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }

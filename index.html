@@ -10,9 +10,16 @@
   <main>
     <h1 id="title">Spin Nataru</h1>
     <div class="stage" id="stage">
-      <div id="floaters" class="floaters" aria-hidden="true"></div>
       <div class="pointer" aria-hidden="true"></div>
       <canvas id="wheel" role="img" aria-label="Roda undian"></canvas>
+      <svg class="stage-text" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <path id="arcTop" d="M 20 50 A 30 30 0 0 1 80 50"/>
+          <path id="arcBottom" d="M 18.5 50 A 31.5 31.5 0 0 0 81.5 50"/>
+        </defs>
+        <text><textPath href="#arcTop" startOffset="50%" text-anchor="middle">Klik untuk memutar</textPath></text>
+        <text><textPath href="#arcBottom" startOffset="50%" text-anchor="middle">atau tekan ctrl+enter</textPath></text>
+      </svg>
     </div>
     <p id="empty" class="empty" hidden>Belum ada item aktif. Tambahkan atau aktifkan item di panel admin.</p>
     <button id="spin" type="button" class="big">Putar</button>

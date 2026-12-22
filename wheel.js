@@ -201,7 +201,7 @@
 
   function initPage() {
     var $ = function (id) { return document.getElementById(id); };
-    var canvas = $('wheel'), btn = $('spin'), dlg = $('result'), floaters = $('floaters');
+    var canvas = $('wheel'), btn = $('spin'), dlg = $('result');
     var data = Store.load();
     var active = [], tiers = [];
     var rotation = 0, spinning = false, lastWinnerId = null, anim = null, hasSpun = false;
@@ -228,16 +228,20 @@
     }
 
     // single render loop: spin animation + twinkle (idle throttled to ~30 fps)
-    var last = 0;
+    var last = 0, prevTs = 0;
+    var IDLE_SPEED = 0.1; // rad/s, very slow, only before the first spin
     function frame(ts) {
       root.requestAnimationFrame(frame);
+      var dt = prevTs ? Math.min(0.1, (ts - prevTs) / 1000) : 0; prevTs = ts;
+      if (!anim && !spinning && !hasSpun && !reduce) rotation += IDLE_SPEED * dt;
       if (anim) {
         var p = Math.min(1, (ts - anim.t0) / anim.dur);
         rotation = anim.from + (anim.to - anim.from) * (1 - Math.pow(1 - p, 4));
         render(ts); last = ts;
         if (p >= 1) { rotation = anim.to; var w = anim.winner, wi = anim.winnerIdx; anim = null; finish(w, wi); }
       } else if (!reduce && ts - last > 33) {
-        last = ts; render(ts);
+        last = ts;
+        render(ts);
       }
     }
     root.requestAnimationFrame(frame);
@@ -304,45 +308,17 @@
     $('close').addEventListener('click', function () { dlg.close(); });
 
     btn.addEventListener('click', spin);
+    document.addEventListener('keydown', function (e) {
+      if (dlg.open || e.altKey || e.metaKey) return;
+      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); spin(); }
+      else if (!e.ctrlKey && (e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); spin(); }
+    });
     $('stage').addEventListener('click', spin); // tap the wheel on a phone
     root.addEventListener('storage', function (e) {
       if (e.key !== null && e.key !== Store.KEY) return;
       if (!spinning) refresh();
     });
-    root.addEventListener('resize', function () { render(performance.now()); placeAll(); });
-
-    // floating "Spin sekarang!" chips, random positions, re-rolled on every cycle
-    var chips = [];
-    function place(chip, slot, total) {
-      var ang = ((slot + Math.random()) / total) * TAU;
-      var d = 0.5 + Math.random() * 0.14;
-      chip.style.margin = '0';
-      chip.style.left = (50 + Math.cos(ang) * d * 100) + '%';
-      chip.style.top = (50 + Math.sin(ang) * d * 100) + '%';
-      var rc = chip.getBoundingClientRect(), dx = 0, dy = 0, m = 6;
-      var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-      if (rc.left < m) dx = m - rc.left; else if (rc.right > vw - m) dx = vw - m - rc.right;
-      if (rc.top < m) dy = m - rc.top; else if (rc.bottom > vh - m) dy = vh - m - rc.bottom;
-      chip.style.margin = dy + 'px 0 0 ' + dx + 'px';
-      chip.style.setProperty('--rot', (Math.random() * 14 - 7).toFixed(1) + 'deg');
-      chip.style.fontSize = (0.85 + Math.random() * 0.45).toFixed(2) + 'rem';
-    }
-    function placeAll() { chips.forEach(function (c, i) { place(c, i, chips.length); }); }
-    (function initChips() {
-      var total = document.documentElement.clientWidth < 600 ? 5 : 7;
-      for (var i = 0; i < total; i++) {
-        (function (slot) {
-          var c = document.createElement('span');
-          c.className = 'chip';
-          c.textContent = 'Spin sekarang!';
-          c.style.animationDuration = (3.2 + Math.random() * 2.6).toFixed(2) + 's';
-          c.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
-          c.addEventListener('animationiteration', function () { place(c, randomInt(total), total); });
-          floaters.appendChild(c); chips.push(c);
-        })(i);
-      }
-      placeAll();
-    })();
+    root.addEventListener('resize', function () { render(performance.now()); });
 
     root.__spinDebug = function () {
       return { rotation: rotation, labels: active.map(function (i) { return i.label; }), index: segmentAt(rotation, active.length), spinning: spinning, tiers: tiers };
