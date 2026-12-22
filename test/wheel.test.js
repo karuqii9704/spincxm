@@ -43,6 +43,10 @@ ok(!S.validate({ items: [{ label: '  ' }] }).ok, 'rejects blank labels');
 const v = S.validate({ items: [{ label: ' A ', color: 'nope' }, { label: 'B', id: 'x' }, { label: 'C', id: 'x' }] });
 ok(v.ok && v.data.items[0].label === 'A' && /^#[0-9a-f]{6}$/.test(v.data.items[0].color), 'normalizes');
 ok(new Set(v.data.items.map(i => i.id)).size === 3, 'unique ids');
-ok(S.sample().items.length === 8 && S.sample().items[0].label === 'Hadiah 1', 'sample data');
+const cnt = {};
+S.sample().items.forEach(i => { cnt[i.label] = (cnt[i.label] || 0) + 1; });
+ok(JSON.stringify(cnt) === JSON.stringify({ Refreshment: 8, Goodiebag: 6, Payung: 5, Kipas: 3, Tumblr: 2 }) || (cnt.Tumblr === 2 && cnt.Kipas === 3 && cnt.Payung === 5 && cnt.Goodiebag === 6 && cnt.Refreshment === 8), 'default prize counts');
+const sl = S.sample().items.map(i => i.label);
+ok(sl.length === 24 && sl.every((l, i) => l !== sl[(i + 1) % 24]), 'no equal neighbours');
 
 console.log(`OK: ${checks} checks passed`);

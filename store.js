@@ -13,12 +13,28 @@
     return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   }
 
+  // Isi awal: jumlah section per hadiah, disebar merata di roda.
+  var DEFAULT_PRIZES = [
+    { label: 'Tumblr', count: 2, color: '#b3122b' },
+    { label: 'Kipas', count: 3, color: '#e0a526' },
+    { label: 'Payung', count: 5, color: '#1d4f91' },
+    { label: 'Goodiebag', count: 6, color: '#8e2c6b' },
+    { label: 'Refreshment', count: 8, color: '#0b6e4f' }
+  ];
+
   function sample() {
-    var items = [];
-    for (var i = 0; i < 8; i++) {
-      items.push({ id: newId(), label: 'Hadiah ' + (i + 1), color: PALETTE[i % PALETTE.length], enabled: true });
-    }
-    return { title: 'Spin Nataru (contoh)', removeWinner: false, items: items, history: [] };
+    var slots = [];
+    DEFAULT_PRIZES.forEach(function (p, pi) {
+      for (var k = 0; k < p.count; k++) slots.push({ pos: (k + 0.5) / p.count, pi: pi, p: p });
+    });
+    slots.sort(function (x, y) { return x.pos - y.pos || x.pi - y.pi; });
+    // roda melingkar: ujung dan awal tidak boleh sama
+    var n = slots.length;
+    if (slots[n - 1].p === slots[0].p) { var t = slots[n - 1]; slots[n - 1] = slots[n - 2]; slots[n - 2] = t; }
+    var items = slots.map(function (s) {
+      return { id: newId(), label: s.p.label, color: s.p.color, enabled: true };
+    });
+    return { title: 'Spin Nataru', removeWinner: false, items: items, history: [] };
   }
 
   // Returns { ok: true, data } or { ok: false, error }.
